@@ -288,8 +288,8 @@ export default function ListPropertyPage() {
         // Redirect to Stripe Checkout
         window.location.href = checkoutData.url;
       } else {
-        // Free listing - redirect to dashboard
-        router.push('/dashboard?submitted=true');
+        // Free listing - show a confirmation page.
+        router.push('/list-your-park/submitted');
       }
 
     } catch (error) {

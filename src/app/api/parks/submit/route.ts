@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { sanityServerClient } from '@/lib/sanity-server';
 import type { ParkSubmissionForm } from '@/types/park-submission';
 
@@ -62,6 +63,14 @@ export async function POST(request: NextRequest) {
 
     // Insert submission into Sanity
     const submission = await sanityServerClient.create(submissionData);
+
+    // Clear cached park lists so the new approved listing can appear immediately.
+    try {
+      revalidateTag('park-submissions', { expire: 0 });
+      revalidateTag('parks', { expire: 0 });
+    } catch (cacheError) {
+      console.warn('Park was submitted, but park-list cache invalidation failed:', cacheError);
+    }
 
     return NextResponse.json({
       success: true,

@@ -48,14 +48,14 @@ export async function POST(request: NextRequest) {
       priceId: STRIPE_CONFIG.FEATURED_PRICE_ID,
       unitAmount: STRIPE_CONFIG.FEATURED_PRICE,
       currency: STRIPE_CONFIG.CURRENCY,
-      successUrl: `${baseUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+      successUrl: `${baseUrl}/list-your-park/submitted?session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${baseUrl}/list-your-park?canceled=true`,
       customerEmail: submission.email || 'noreply@indoordogpark.org',
       metadata: {
         userId: 'anonymous',
         submissionId: submissionId,
         parkName: submission.name,
-        fallbackSuccessUrl: `${baseUrl}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+        fallbackSuccessUrl: `${baseUrl}/list-your-park/submitted?session_id={CHECKOUT_SESSION_ID}`,
       },
     });
 

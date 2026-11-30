@@ -3,7 +3,6 @@ import { sanityClient } from '@/lib/sanity-client';
 import { MediaAsset } from '@/types/dog-park';
 import { unstable_cache } from 'next/cache';
 
-export const revalidate = 3600; // Cache for 1 hour to prevent Egress overages
 export const runtime = 'nodejs';
 
 const fetchRecentParksData = unstable_cache(
@@ -93,7 +92,7 @@ const fetchRecentParksData = unstable_cache(
       )
       .slice(0, 8);
   },
-  ['recent-parks-data'],
+  ['recent-parks-data-v2'],
   {
     revalidate: 3600,
     tags: ['park-submissions', 'parks'],
@@ -106,12 +105,7 @@ export async function GET() {
 
     return NextResponse.json(
       { parks: allParks },
-      {
-        status: 200,
-        headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-        },
-      }
+      { status: 200 }
     );
   } catch (error) {
     console.error('GET recent parks error:', error);
