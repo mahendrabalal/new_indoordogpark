@@ -39,13 +39,6 @@ export default function ParkDetailSchema({ park, url }: ParkDetailSchemaProps) {
         ...(park.photos?.map(p => p.url).filter(Boolean) || []),
       ].filter((url, index, arr) => arr.indexOf(url) === index), // Deduplicate
     }),
-    aggregateRating: park.rating ? {
-      '@type': 'AggregateRating',
-      ratingValue: park.rating.toString(),
-      reviewCount: park.reviewCount || park.userRatingsTotal || 0,
-      bestRating: '5',
-      worstRating: '1',
-    } : undefined,
     priceRange: park.pricing ? getPriceRange(park.pricing) : undefined,
     openingHours: park.openingHours ? formatOpeningHours(park.openingHours) : undefined,
     ...(park.website && {

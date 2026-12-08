@@ -6,6 +6,7 @@ import SearchHighlight from '@/components/SearchHighlight';
 import { getParkStatus } from '@/lib/park-hours';
 import { getParkUrl } from '@/lib/routing';
 import { useEffect, useState, memo } from 'react';
+import '@/app/park-directory-card.css';
 
 import OptimizedImage from '@/components/OptimizedImage';
 
@@ -18,6 +19,15 @@ function ParkCardComponent({ park, searchTerm }: ParkCardProps) {
   const [statusInfo, setStatusInfo] = useState(() => getParkStatus(park));
   const mainPhoto = park.photos?.[0]?.url || park.photo;
   const showImage = park.listingType === 'featured' && mainPhoto;
+  const description = park.description?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
+  const statusNote =
+    statusInfo.nextChange ||
+    park.hoursNote ||
+    (statusInfo.status === 'unknown'
+      ? 'Hours not listed'
+      : statusInfo.status === '24/7'
+        ? 'Open 24/7'
+        : 'Hours vary by season');
 
   // Update status every minute to keep it real-time
   useEffect(() => {
@@ -41,7 +51,7 @@ function ParkCardComponent({ park, searchTerm }: ParkCardProps) {
 
   return (
     <Link href={getParkUrl(park)} className="park-card-premium-link">
-      <div className={`${park.listingType === 'featured' ? 'park-card-premium' : 'park-card-standard'} ${showImage ? 'has-image' : ''}`}>
+      <div className={`park-directory-card ${park.listingType === 'featured' ? 'park-card-premium' : 'park-card-standard'} ${showImage ? 'has-image' : ''}`}>
         {showImage && (
           <div className="park-premium-image-wrapper">
             <OptimizedImage
@@ -67,9 +77,11 @@ function ParkCardComponent({ park, searchTerm }: ParkCardProps) {
             )}
           </h3>
           <div className="park-header-group">
-            <div className={`status-pill ${statusInfo.status === 'open' || statusInfo.status === '24/7' ? 'open' : 'closed'}`}>
-              {statusInfo.status === 'open' ? 'Open' : statusInfo.status === 'closed' ? 'Closed' : statusInfo.status}
-            </div>
+            {statusInfo.status !== 'unknown' && (
+              <div className={`status-pill ${statusInfo.status === 'open' || statusInfo.status === '24/7' ? 'open' : 'closed'}`}>
+                {statusInfo.status === '24/7' ? 'Open 24/7' : statusInfo.status}
+              </div>
+            )}
             <div className="park-premium-rating">
               <i className="bi bi-star"></i>
               <span>{park.rating.toFixed(0)}</span>
@@ -78,7 +90,7 @@ function ParkCardComponent({ park, searchTerm }: ParkCardProps) {
         </div>
 
         <div className="park-status-note">
-          {statusInfo.nextChange || (park.hoursNote ? park.hoursNote : 'Hours vary by season')}
+          {statusNote}
         </div>
 
         <div className="park-premium-location">
@@ -93,9 +105,7 @@ function ParkCardComponent({ park, searchTerm }: ParkCardProps) {
           {park.listingType === 'featured' && !showImage && <span className="premium-badge special-badge">PREMIUM</span>}
         </div>
 
-        <p className="park-premium-description">
-          {(park.description && park.description.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')) || `${park.name} is a top-rated ${park.businessType || 'dog facility'} in ${park.city}.`}
-        </p>
+        {description && <p className="park-premium-description">{description}</p>}
       </div>
     </Link>
   );

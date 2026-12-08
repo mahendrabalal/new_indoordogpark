@@ -5,8 +5,8 @@ import Footer from '@/components/Footer';
 import { createCanonicalUrl } from '@/lib/seo-utils';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Free Dog Park Guides & Printables | IndoorDogPark.org' },
-  description: 'Download free, beautiful checklists, packing lists, and safety guides to make your next indoor dog park visit perfect.',
+  title: { absolute: 'Dog Park Guides, Checklists & Visit Planning | IndoorDogPark.org' },
+  description: 'Practical guides for planning indoor dog park visits, comparing prices, preparing for a first visit, and checking venue rules.',
   keywords: [
     'dog park guides',
     'dog park printables',
@@ -18,14 +18,22 @@ export const metadata: Metadata = {
     canonical: createCanonicalUrl('/guides'),
   },
   openGraph: {
-    title: 'Free Dog Park Guides & Printables | IndoorDogPark.org',
-    description: 'Download free, beautiful checklists and packing lists for your next dog park visit.',
+    title: 'Dog Park Guides, Checklists & Visit Planning | IndoorDogPark.org',
+    description: 'Practical guides for planning indoor dog park visits and comparing venues.',
     url: 'https://www.indoordogpark.org/guides',
     type: 'website',
   },
 };
 
 const guides = [
+  {
+    title: 'Compare Indoor Dog Park Prices',
+    description: 'Compare drop-in passes, visit bundles, and memberships by total cost, limits, and cancellation terms.',
+    href: '/guides/compare-indoor-dog-park-prices',
+    icon: 'bi-currency-dollar',
+    color: 'from-indigo-600 to-violet-700',
+    tag: 'Planning',
+  },
   {
     title: 'The Ultimate Etiquette Checklist',
     description: 'A printable, visual checklist of the unspoken rules for visiting an indoor dog park safely.',
@@ -85,12 +93,12 @@ export default function GuidesPage() {
         {/* Hero */}
         <section className="bg-gradient-to-br from-violet-900 via-purple-900 to-slate-900 text-white py-20 px-4">
           <div className="max-w-4xl mx-auto text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-violet-300 mb-4">Free Printables</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.3em] text-violet-300 mb-4">Visit Planning</p>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
               Dog Park Guides &amp; Checklists
             </h1>
             <p className="text-xl md:text-2xl text-violet-100 max-w-2xl mx-auto leading-relaxed">
-              Beautiful, downloadable guides to help you and your dog have a safe and fun time at the indoor park.
+              Practical checklists and guides to help you compare venues and plan a safer, smoother visit.
             </p>
           </div>
         </section>

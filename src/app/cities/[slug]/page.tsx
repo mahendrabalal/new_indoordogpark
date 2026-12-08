@@ -49,7 +49,7 @@ export async function generateStaticParams() {
   return [];
 }
 
-/** Index city pages once we have at least three verified listings (directory has real value). Cities with fewer than three listings stay noindex — including synthetic "coming soon" fallbacks. Three listings ensures the page has enough substantive content for AdSense compliance. */
+/** Keep city pages with fewer than three directory listings out of the index. */
 function shouldIndexCity(totalParks: number) {
   return totalParks >= 3;
 }
@@ -63,10 +63,9 @@ function formatAmenityName(key: string): string {
 
 function getTopAmenities(parks: DogPark[], limit = 6) {
   const counts = new Map<string, number>();
-  const parksWithAmenities = parks.filter((p) => p.amenities && Object.keys(p.amenities).length > 0);
-  if (parksWithAmenities.length === 0) return [];
+  if (parks.length === 0) return [];
 
-  for (const park of parksWithAmenities) {
+  for (const park of parks) {
     const amenities = park.amenities as Amenities | undefined;
     if (!amenities) continue;
     for (const [key, value] of Object.entries(amenities)) {
@@ -76,7 +75,7 @@ function getTopAmenities(parks: DogPark[], limit = 6) {
     }
   }
 
-  const denominator = parksWithAmenities.length;
+  const denominator = parks.length;
   return Array.from(counts.entries())
     .map(([key, count]) => ({
       key,
@@ -92,36 +91,27 @@ function getLocalBusinessSchemaType(businessType: string): 'LocalBusiness' {
   return 'LocalBusiness';
 }
 
-function getCityH1(cityName: string, state: string, indoorCount: number) {
+function getCityH1(cityName: string, state: string) {
   const fullState = getStateName(state) || state;
-  if (indoorCount > 0) {
-    return indoorCount === 1
-      ? `Indoor Dog Park in ${cityName}, ${fullState}`
-      : `Indoor Dog Parks in ${cityName}, ${fullState}`;
-  }
-  return `Dog Parks in ${cityName}, ${fullState}`;
+  return `Dog Parks & Pet Services in ${cityName}, ${fullState}`;
 }
 
 function buildUniqueHeroDescription(params: {
   cityName: string;
   state: string;
   totalParks: number;
-  totalReviews: number;
-  indoorCount: number;
-  topRatedPark?: { name: string; rating: number };
-  topAmenities: Array<{ label: string; share: number }>;
+  categories: string[];
   slug: string;
 }) {
-  const { cityName, state, totalParks, indoorCount, slug } = params;
+  const { cityName, state, totalParks, categories, slug } = params;
 
   const weatherContext = getWeatherContext(slug);
+  const categorySummary = categories.slice(0, 5).join(', ');
 
   const inventoryLine =
     totalParks > 0
-      ? indoorCount > 0
-        ? `${weatherContext}. Discover ${totalParks} dog-friendly spot${totalParks === 1 ? '' : 's'} and canine park${totalParks === 1 ? '' : 's'} in ${cityName}, ${state}, including ${indoorCount} indoor option${indoorCount === 1 ? '' : 's'}.`
-        : `${weatherContext}. Discover ${totalParks} dog-friendly spot${totalParks === 1 ? '' : 's'} and canine park${totalParks === 1 ? '' : 's'} in ${cityName}, ${state}.`
-      : `${weatherContext}. We are actively expanding our directory of dog-friendly spots and canine parks in ${cityName}, ${state}. Explore local rules, tips, and nearby options while we verify new listings.`;
+      ? `${weatherContext}. Browse ${totalParks} dog and pet-service director${totalParks === 1 ? 'y listing' : 'y listings'} in ${cityName}, ${state}. Categories include ${categorySummary}. Confirm indoor access, hours, and admission with each venue before visiting.`
+      : `${weatherContext}. We are expanding our directory of dog parks and pet services in ${cityName}, ${state}. Explore nearby options and confirm current details with each venue.`;
 
   return inventoryLine;
 }
@@ -133,26 +123,19 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
     return {};
   }
 
-  const { city, stats } = cityContent;
-  const parksByType = cityContent.parksByType;
-  const indoorCount = parksByType['Indoor Dog Park']?.length || 0;
+  const { city, stats, customContent } = cityContent;
   const shouldIndex = shouldIndexCity(stats.totalParks);
   // Use canonical slug (city.slug) not params.slug for SEO
   const canonicalSlug = city.slug;
-  // Use an absolute title here to avoid the root `template` appending another suffix.
-  // This keeps the final rendered <title> closer to the intended 55–65 char range.
+  // Keep the search title and visible heading aligned, including CMS overrides.
   const fullState = getStateName(city.state) || city.state;
-  const cityTitle = createSEOTitle(
-    indoorCount > 0
-      ? `${city.name}, ${city.state} Indoor Dog Parks Directory (2026) | Live Map & Hours`
-      : `${city.name}, ${city.state} Dog Parks Directory (2026) | Live Map & Hours`
-  );
+  const heroHeading = customContent?.heroHeading?.trim() || getCityH1(city.name, city.state);
+  const cityTitle = createSEOTitle(`${heroHeading} | Map & Hours`);
   const pageDescription = createMetaDescription(
-    stats.totalParks > 0
-      ? indoorCount > 0
-        ? `Explore verified indoor dog parks in ${city.name}, ${city.state} for 2026. Browse ${indoorCount} climate-controlled facilities, ${stats.totalParks} total dog spots, interactive map, real-time hours & admission fees.`
-        : `Explore verified dog parks in ${city.name}, ${city.state} for 2026. Browse ${stats.totalParks} dog spots, interactive map, off-leash zones, hours & user ratings.`
-      : `Discover dog-friendly play areas and parks in ${city.name}, ${fullState}. Check community listings, safety rules, and neighboring facilities.`,
+    customContent?.heroDescription ||
+      (stats.totalParks > 0
+        ? `Browse ${stats.totalParks} dog and pet-service listing${stats.totalParks === 1 ? '' : 's'} in ${city.name}, ${fullState}. Categories include ${Object.keys(cityContent.parksByType).slice(0, 5).join(', ')}. Check each venue's profile for current indoor access, hours, and admission.`
+        : `Discover dog parks and pet services in ${city.name}, ${fullState}. Browse nearby listings and confirm current hours, access, and rules with each venue.`),
   );
   const canonicalUrl = `/cities/${canonicalSlug}`;
   const absoluteCanonicalUrl = `${SITE_URL}${canonicalUrl}`;
@@ -230,25 +213,18 @@ export default async function CityPage({ params }: CityPageProps) {
 
   const showThinContentPrompt = stats.totalParks < 2;
   const topAmenities = getTopAmenities(cityParks, 6);
-  const topRatedPark =
-    cityParks
-      .filter((park) => typeof park.rating === 'number' && park.rating > 0)
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0))[0] || undefined;
 
 
   const heroEyebrow = customContent?.heroEyebrow || 'City spotlight';
   const heroHeading =
-    customContent?.heroHeading || getCityH1(city.name, city.state, indoorCount);
+    customContent?.heroHeading?.trim() || getCityH1(city.name, city.state);
   const heroDescriptionCopy =
     customContent?.heroDescription ||
     buildUniqueHeroDescription({
       cityName: city.name,
       state: city.state,
       totalParks: stats.totalParks,
-      totalReviews: stats.totalReviews,
-      indoorCount,
-      topRatedPark: topRatedPark ? { name: topRatedPark.name, rating: topRatedPark.rating } : undefined,
-      topAmenities,
+      categories: Object.keys(parksByType),
       slug: city.slug,
     });
   // Only show footnotes when there is custom content — generic footnotes signal
@@ -267,10 +243,7 @@ export default async function CityPage({ params }: CityPageProps) {
       cityName: city.name,
       state: city.state,
       totalParks: stats.totalParks,
-      totalReviews: stats.totalReviews,
-      indoorCount,
-      topRatedPark: topRatedPark ? { name: topRatedPark.name, rating: topRatedPark.rating } : undefined,
-      topAmenities,
+      categories: Object.keys(parksByType),
       slug: city.slug,
     });
 
@@ -296,14 +269,6 @@ export default async function CityPage({ params }: CityPageProps) {
       image: park.photo || (park.photos && park.photos.length > 0 ? park.photos[0].url : undefined),
     };
 
-    if (park.rating) {
-      place.aggregateRating = {
-        '@type': 'AggregateRating',
-        ratingValue: park.rating,
-        reviewCount: park.userRatingsTotal || park.reviewCount || 0,
-      };
-    }
-
     if (park.latitude && park.longitude) {
       place.geo = {
         '@type': 'GeoCoordinates',
@@ -326,12 +291,10 @@ export default async function CityPage({ params }: CityPageProps) {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     '@id': `${absoluteCanonicalUrl}#webpage`,
-    name: getCityH1(city.name, city.state, indoorCount),
+    name: heroHeading,
     description: pageDescription,
     url: absoluteCanonicalUrl,
     image: featuredImage,
-    datePublished: '2024-01-01T00:00:00.000Z', // Baseline content date
-    dateModified: new Date().toISOString(), // Always fresh due to ISG/ISR
     publisher: {
       '@type': 'Organization',
       name: 'Indoor Dog Park',
@@ -359,8 +322,8 @@ export default async function CityPage({ params }: CityPageProps) {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     '@id': `${absoluteCanonicalUrl}#itemlist`,
-    name: indoorCount > 0 ? `Indoor Dog Parks in ${city.name}` : `Dog Parks in ${city.name}`,
-    description: `Top-rated dog parks and facilities in ${city.name}, ${fullState}`,
+    name: `Dog Parks and Pet Services in ${city.name}`,
+    description: `Dog parks and dog-friendly services listed in ${city.name}, ${fullState}`,
     numberOfItems: topParks.length,
     itemListElement: topParks.map((park, index) => {
       const parkUrl = `${SITE_URL}${getParkUrl(park)}`;
@@ -392,7 +355,7 @@ export default async function CityPage({ params }: CityPageProps) {
     }),
   };
 
-  const defaultFaqs = buildDefaultFAQs(city.name, stats.totalParks);
+  const defaultFaqs = buildDefaultFAQs(city.name, stats.totalParks, indoorCount);
   const faqItemsBase: FAQItem[] =
     customContent?.faqs && customContent.faqs.length > 0 ? customContent.faqs : defaultFaqs;
 
@@ -409,13 +372,13 @@ export default async function CityPage({ params }: CityPageProps) {
     if (indoorCount > 0) {
       return {
         ...faq,
-        answer: `Yes. Our directory currently lists ${indoorCount} indoor dog park${indoorCount === 1 ? '' : 's'} in ${city.name}. Use the “Indoor Dog Park” filter on this page to jump straight to climate-controlled options.`,
+        answer: `Our directory has ${indoorCount} listing${indoorCount === 1 ? '' : 's'} categorized as an indoor dog park in ${city.name}. Confirm the venue's indoor play setup, hours, and entry rules directly before visiting.`,
       };
     }
 
     return {
       ...faq,
-      answer: `Not yet in our verified directory for ${city.name}. If you know a great indoor option, you can submit it and we’ll review it for inclusion.`,
+      answer: `We do not currently have an indoor dog park listing for ${city.name}. If you know of one, you can submit it for review.`,
     };
   });
 
@@ -863,7 +826,7 @@ export default async function CityPage({ params }: CityPageProps) {
                 </div>
 
                 <div className="map-sidebar-card">
-                  <h3>Highest-rated nearby</h3>
+                  <h3>Highest-rated listings</h3>
                   <div className="mini-park-list">
                     {featuredParks.map((park) => (
                       <div key={park.id} className="mini-park-card">
@@ -931,9 +894,14 @@ export default async function CityPage({ params }: CityPageProps) {
           <div className="section-shell">
             <div className="section-heading">
               <span className="section-eyebrow">City directory</span>
-              <h2>All dog parks in {city.name}</h2>
-              <p>Filter-ready cards with ratings, amenities, and quick actions. Use the chips to jump between sections.</p>
+              <h2>Dog parks and pet services in {city.name}</h2>
+              <p>Browse local parks, indoor-play listings, daycare, training, grooming, and other dog services. Check each venue’s details before visiting.</p>
             </div>
+
+            <p className="text-sm text-slate-600 mb-6">
+              Listings are grouped by their listed service type. Confirm indoor access, hours, pricing, and entry rules with each venue before visiting.{' '}
+              <Link href="/contact" className="text-orange-700 underline underline-offset-2">Send us a correction</Link> if a category or detail is wrong.
+            </p>
 
             <CityBestForBadges cityName={city.name} topAmenities={topAmenities} />
             <CityPricingSummary cityName={city.name} />
@@ -951,6 +919,10 @@ export default async function CityPage({ params }: CityPageProps) {
 
             {parkCategories.map(([type, parks]) => {
               const slug = `${type.toLowerCase().replace(/\s+/g, '-')}-parks`;
+              const ratedParks = parks.filter((park) => park.googlePlaceId && park.rating > 0);
+              const averageGoogleRating = ratedParks.length
+                ? (ratedParks.reduce((sum, park) => sum + park.rating, 0) / ratedParks.length).toFixed(1)
+                : null;
               return (
                 <div key={type} id={slug} className="directory-category">
                   <div className="directory-header">
@@ -960,11 +932,10 @@ export default async function CityPage({ params }: CityPageProps) {
                         {type.endsWith('s') ? '' : 's'} in {city.name}
                       </h3>
                       <p>
-                        {parks.length} locations ·{' '}
-                        {parks.length
-                          ? (parks.reduce((sum, park) => sum + (park.rating || 0), 0) / parks.length).toFixed(1)
-                          : '—'}{' '}
-                        average rating
+                        {parks.length} locations
+                        {averageGoogleRating && (
+                          <> · {averageGoogleRating} average Google rating ({ratedParks.length} rated)</>
+                        )}
                       </p>
                     </div>
                     <span className="directory-count">{parks.length}</span>
@@ -997,7 +968,7 @@ export default async function CityPage({ params }: CityPageProps) {
                 <div className="section-heading">
                   <span className="section-eyebrow">Explore the region</span>
                   <h2>Cities near {city.name}</h2>
-                  <p>Worth the drive? Check out top-rated indoor parks in neighboring cities.</p>
+                  <p>Explore dog-friendly listings in nearby cities.</p>
                 </div>
 
                 <NearbyCitiesGrid cities={nearbyCities} />
@@ -1011,6 +982,7 @@ export default async function CityPage({ params }: CityPageProps) {
             <FAQSection
               cityName={city.name}
               parkCount={stats.totalParks}
+              indoorParkCount={indoorCount}
               faqs={faqItems}
               supportCard={customContent?.faqSupportCard}
             />

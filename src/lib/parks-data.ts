@@ -98,7 +98,7 @@ function slugify(name: string, city?: string): string {
 
 export function cleanParkDescription(desc?: string): string {
   if (!desc) return '';
-  return desc
+  const cleanedDescription = desc
     .replace(/\bensures\s+ensures\b/gi, 'ensures')
     .replace(/,\s*conveniently located/gi, '. Conveniently located')
     .replace(/\b([a-z0-9])\s+(conveniently located)\b/gi, '$1. Conveniently located')
@@ -107,6 +107,59 @@ export function cleanParkDescription(desc?: string): string {
     .replace(/[^\S\r\n]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+  const generatedCopyMarkers = [
+    /is the beating heart of/i,
+    /delivers a dog park experience/i,
+    /dog-loving rhythm/i,
+    /has become synonymous with dependable off-leash freedom/i,
+    /guests rave about its/i,
+    /the campus layers/i,
+    /morning, afternoon, and twilight blocks are thoughtfully staggered/i,
+    /drop-in passes, punch cards, and community days/i,
+    /expansive turf runs, agility challenges, and shaded rest nooks/i,
+    /curates small-group play dates/i,
+    /weekly enrichment labs, pop-up adoption drives/i,
+    /certified behavior teams circulate/i,
+    /health-forward protocols guide/i,
+    /members love the way staff rotates toys/i,
+    /signature photo moments pop up/i,
+    /hospital-grade turf care/i,
+    /the team collaborates with shelters/i,
+    /pet parents in the area rave about/i,
+    /what makes this (?:dog facility|pet store) special is/i,
+    /this facility specializes in pet care and professional services/i,
+    /the staff's dedication to creating a positive experience for both dogs and their owners/i,
+    /serious about your pup's fitness and focus/i,
+    /if you're looking for the ultimate wag-worthy social hub/i,
+    /this vibrant community destination has earned a reputation as the "place to be"/i,
+    /tucked away in the scenic landscape of/i,
+    /has become a cherished retreat for .* locals who appreciate a quieter, more atmospheric approach/i,
+    /verify by its [\d.]+-star status/i,
+    /pet owners in .* consistently choose .* for exceptional pet care/i,
+    /trusted name in professional pet care/i,
+    /comprehensive pet care programs, state-of-the-art indoor play areas/i,
+    /this ensures your dog stays active and healthy, provides essential socialization/i,
+    /contact .* today to schedule your dog's visit/i,
+    /pet parents in .* choose .* for premium care/i,
+    /features climate-controlled facilities for .* varied weather/i,
+    /their services (?:offers|offer|creates) (?:peace of mind|a safe, climate-controlled environment)/i,
+    /has earned its reputation as a top .* facility in/i,
+    /customers consistently mention .* highlighting why this facility is a go-to destination for dog lovers/i,
+    /a beloved dog facility in .* that consistently earns praise from pet owners/i,
+    /this facility stands out for being/i,
+    /dog owners appreciate the attention to detail and the genuine care shown to every furry visitor/i,
+    /stands out in .* for its exceptional service/i,
+    /the facility is known for .* creating an environment where dogs thrive and owners feel confident/i,
+    /has become a favorite among .* residents, boasting a [\d.]+-star rating from .* satisfied customers/i,
+    /the facility excels in .* making it a trusted choice for (?:pet|dog) owners who want the best/i,
+    /pet parents in .* rave about .* giving it a solid [\d.]+-star rating based on \d+ reviews/i,
+    /among .* top rated pet facilities/i,
+  ];
+
+  return generatedCopyMarkers.some((marker) => marker.test(cleanedDescription))
+    ? ''
+    : cleanedDescription;
 }
 
 export function normalizePark(rawPark: DogPark): DogPark {

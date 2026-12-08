@@ -14,16 +14,15 @@ export const runtime = 'nodejs';
  */
 export async function GET() {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
 
   // Generate sitemap index XML using utility function
   const xml = generateSitemapIndexXML([
-    { loc: `${baseUrl}/sitemap-static.xml`, lastmod: currentDate },
-    { loc: `${baseUrl}/sitemap-parks.xml`, lastmod: currentDate },
-    { loc: `${baseUrl}/sitemap-cities.xml`, lastmod: currentDate },
-    { loc: `${baseUrl}/sitemap-states.xml`, lastmod: currentDate },
-    { loc: `${baseUrl}/sitemap-blog.xml`, lastmod: currentDate },
-    { loc: `${baseUrl}/sitemap-images.xml`, lastmod: currentDate },
+    { loc: `${baseUrl}/sitemap-static.xml` },
+    { loc: `${baseUrl}/sitemap-parks.xml` },
+    { loc: `${baseUrl}/sitemap-cities.xml` },
+    { loc: `${baseUrl}/sitemap-states.xml` },
+    { loc: `${baseUrl}/sitemap-blog.xml` },
+    { loc: `${baseUrl}/sitemap-images.xml` },
   ])
 
   return new NextResponse(xml, {

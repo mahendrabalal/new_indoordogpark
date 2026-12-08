@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
-import { SITE_URL } from './metadata'
+import { isParkIndexable, SITE_URL } from './metadata'
 import { DogPark } from '@/types/dog-park'
 import {
   getAllStaticParks,
@@ -82,133 +82,111 @@ ${sitemapEntries}
  */
 export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
 
   return [
     {
       url: baseUrl,
-      lastModified: currentDate,
       changeFrequency: 'daily' as const,
       priority: 1.0,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/blog`,
-      lastModified: currentDate,
       changeFrequency: 'daily' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/parks-with-bars`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/training-facilities`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/off-leash-dog-park`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/list-your-park`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/faq`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.3,
     },
 
     {
       url: `${baseUrl}/how-it-works`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.5,
     },
     {
       url: `${baseUrl}/owner-resources`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     },
     {
       url: `${baseUrl}/partners`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.5,
     },
     {
       url: `${baseUrl}/cookie-preferences`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.2,
     },
     {
       url: `${baseUrl}/tools`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/tools/chocolate-toxicity-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-exercise-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/weather-safety-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-socialization-cost-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-park-packing-list-generator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
@@ -216,19 +194,16 @@ export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
     // Directory hub pages
     {
       url: `${baseUrl}/parks`,
-      lastModified: currentDate,
       changeFrequency: 'daily' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/cities`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     },
     {
       url: `${baseUrl}/states`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.9,
     },
@@ -236,25 +211,21 @@ export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
     // Feature landing pages
     {
       url: `${baseUrl}/indoor-agility-courses`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/indoor-dog-pools`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/small-dog-areas`,
-      lastModified: currentDate,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/reports`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     },
@@ -262,43 +233,41 @@ export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
     // Guides
     {
       url: `${baseUrl}/guides`,
-      lastModified: currentDate,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
     },
     {
       url: `${baseUrl}/guides/body-language`,
-      lastModified: currentDate,
+      changeFrequency: 'yearly' as const,
+      priority: 0.7,
+    },
+    {
+      url: `${baseUrl}/guides/compare-indoor-dog-park-prices`,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/guides/etiquette-checklist`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/guides/first-aid`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/guides/park-vs-daycare`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/guides/safety-assessment`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/guides/what-to-pack`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
@@ -306,37 +275,31 @@ export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
     // Additional tool pages
     {
       url: `${baseUrl}/tools/dog-bmi-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-calorie-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-hydration-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-park-etiquette-quiz`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/dog-space-estimator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
     {
       url: `${baseUrl}/tools/puppy-vaccination-calculator`,
-      lastModified: currentDate,
       changeFrequency: 'yearly' as const,
       priority: 0.7,
     },
@@ -347,7 +310,6 @@ export async function getStaticPagesSitemap(): Promise<MetadataRoute.Sitemap> {
  */
 export async function getParksSitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
   const parkPages: MetadataRoute.Sitemap = []
 
   try {
@@ -376,6 +338,11 @@ export async function getParksSitemap(): Promise<MetadataRoute.Sitemap> {
     const seenUrls = new Set<string>()
 
     for (const park of allParks) {
+      if (!isParkIndexable(park)) {
+        skippedCount++
+        continue
+      }
+
       const slug = park.slug || park.id
       if (!slug) {
         skippedCount++
@@ -391,18 +358,18 @@ export async function getParksSitemap(): Promise<MetadataRoute.Sitemap> {
       }
 
       seenUrls.add(parkUrl)
-      const lastUpdated = park.lastUpdated ? new Date(park.lastUpdated) : currentDate
+      const lastUpdated = park.lastUpdated ? new Date(park.lastUpdated) : undefined
 
       parkPages.push({
         url: parkUrl,
-        lastModified: lastUpdated,
+        ...(lastUpdated && !Number.isNaN(lastUpdated.getTime()) ? { lastModified: lastUpdated } : {}),
         changeFrequency: 'weekly' as const,
         priority: 0.8,
       })
     }
 
     if (skippedCount > 0) {
-      console.warn(`[sitemap-parks] Skipped ${skippedCount} parks without slugs or duplicates`)
+      console.warn(`[sitemap-parks] Skipped ${skippedCount} non-indexable, slugless, or duplicate parks`)
     }
 
     console.log(`[sitemap-parks] Successfully added ${parkPages.length} park pages to sitemap`)
@@ -422,7 +389,6 @@ export async function getParksSitemap(): Promise<MetadataRoute.Sitemap> {
  */
 export async function getCitiesSitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
   const cityPages: MetadataRoute.Sitemap = []
 
   try {
@@ -444,7 +410,6 @@ export async function getCitiesSitemap(): Promise<MetadataRoute.Sitemap> {
 
       cityPages.push({
         url: cityUrl,
-        lastModified: currentDate,
         changeFrequency: 'weekly' as const,
         priority: 0.75,
       })
@@ -467,7 +432,6 @@ export async function getCitiesSitemap(): Promise<MetadataRoute.Sitemap> {
  */
 export async function getStatesSitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
   const statePages: MetadataRoute.Sitemap = []
 
   try {
@@ -482,16 +446,8 @@ export async function getStatesSitemap(): Promise<MetadataRoute.Sitemap> {
           continue
         }
 
-        let stateLastModified = currentDate
-        if (stateContent.cities && stateContent.cities.length > 0) {
-          // You could derive the most recent park update across all cities here,
-          // but currentDate is safe for now given weekly change frequency.
-          stateLastModified = currentDate
-        }
-
         statePages.push({
           url: `${baseUrl}/states/${stateContent.canonicalSlug}`,
-          lastModified: stateLastModified,
           changeFrequency: 'weekly' as const,
           priority: 0.8,
         })
@@ -519,7 +475,6 @@ export async function getStatesSitemap(): Promise<MetadataRoute.Sitemap> {
  */
 export async function getBlogSitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL
-  const currentDate = new Date()
   const blogPages: MetadataRoute.Sitemap = []
   const categoryPages: MetadataRoute.Sitemap = []
   const tagPages: MetadataRoute.Sitemap = []
@@ -532,11 +487,12 @@ export async function getBlogSitemap(): Promise<MetadataRoute.Sitemap> {
     console.log(`[sitemap-blog] Processing ${posts.length} blog posts`)
 
     for (const post of posts) {
-      const modifiedDate = post.modified ? new Date(post.modified) : new Date(post.date)
+      const sourceDate = post.modified || post.date
+      const modifiedDate = sourceDate ? new Date(sourceDate) : undefined
 
       blogPages.push({
         url: `${baseUrl}/blog/${post.slug}`,
-        lastModified: modifiedDate,
+        ...(modifiedDate && !Number.isNaN(modifiedDate.getTime()) ? { lastModified: modifiedDate } : {}),
         changeFrequency: 'monthly' as const,
         priority: 0.65,
       })
@@ -552,7 +508,6 @@ export async function getBlogSitemap(): Promise<MetadataRoute.Sitemap> {
       const encodedSlug = encodeURIComponent(category.slug)
       categoryPages.push({
         url: `${baseUrl}/blog/category/${encodedSlug}`,
-        lastModified: currentDate,
         changeFrequency: 'weekly' as const,
         priority: 0.6,
       })
@@ -565,7 +520,6 @@ export async function getBlogSitemap(): Promise<MetadataRoute.Sitemap> {
     for (const tag of tags) {
       tagPages.push({
         url: `${baseUrl}/blog/tag/${tag.slug}`,
-        lastModified: currentDate,
         changeFrequency: 'weekly' as const,
         priority: 0.5,
       })

@@ -10,12 +10,16 @@ import Link from 'next/link';
 interface FAQSectionProps {
   cityName: string;
   parkCount: number;
+  indoorParkCount?: number;
   faqs?: FAQItem[];
   supportCard?: SupportCTA;
 }
 
-export default function FAQSection({ cityName, parkCount, faqs, supportCard }: FAQSectionProps) {
-  const defaultFaqs = useMemo(() => buildDefaultFAQs(cityName, parkCount), [cityName, parkCount]);
+export default function FAQSection({ cityName, parkCount, indoorParkCount, faqs, supportCard }: FAQSectionProps) {
+  const defaultFaqs = useMemo(
+    () => buildDefaultFAQs(cityName, parkCount, indoorParkCount),
+    [cityName, parkCount, indoorParkCount],
+  );
   const faqData = faqs && faqs.length > 0 ? faqs : defaultFaqs;
 
   const handleCopyEmail = (e: React.MouseEvent<HTMLButtonElement>) => {

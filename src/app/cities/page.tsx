@@ -16,8 +16,8 @@ import { createCanonicalUrl } from '@/lib/seo-utils';
 export const revalidate = 86400; // 24 hours
 
 export const metadata: Metadata = {
-    title: 'Best Cities for Indoor Dog Parks (2026 Directory) | Find Local Play Areas',
-    description: 'Explore the best dog-friendly cities for indoor dog parks across the US in 2026. Find verified climate-controlled facilities, dog bars, and play areas in Houston, Las Vegas, Chicago, NYC, Austin, and more.',
+    title: 'Dog Parks & Pet Services by City | Indoor Dog Park',
+    description: 'Browse dog parks and pet services by city across the United States. Compare local parks, indoor-play listings, daycare, training, grooming, and other services.',
     alternates: {
         canonical: createCanonicalUrl('/cities'),
     },
@@ -36,8 +36,8 @@ export default async function CitiesPage() {
     const collectionPageSchema = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        name: 'Top Dog-Friendly Cities & Indoor Dog Parks Directory',
-        description: 'Explore verified indoor dog parks and dog-friendly spots across major US cities.',
+        name: 'Dog Parks and Pet Services by City',
+        description: 'Browse city directories of dog parks and pet services across the United States.',
         url: `${SITE_URL}/cities`,
     };
 
@@ -85,10 +85,10 @@ export default async function CitiesPage() {
                     <div className="section-shell">
                         <div className="section-eyebrow">Directory</div>
                         <h1 className="text-4xl md:text-6xl font-semibold text-slate-800 mb-6" style={{ fontSize: 'clamp(32px, 5vw, 60px)', lineHeight: 1.1 }}>
-                            Top Dog-Friendly Cities
+                            Dog Parks & Pet Services by City
                         </h1>
                         <p className="text-lg text-slate-600 max-w-2xl leading-relaxed">
-                            Discover the most verified dog-friendly cities across the United States. From climate-controlled indoor parks to the best local amenities, find the perfect spot for your pup.
+                            Browse dog parks and pet services by city, including indoor-play listings, daycare, training, grooming, and more. Check each venue’s profile to confirm current amenities and access.
                         </p>
                     </div>
                 </section>
@@ -101,7 +101,7 @@ export default async function CitiesPage() {
                         <div className="section-heading">
                             <div className="section-eyebrow">Featured hubs</div>
                             <h2>High-coverage hotspots</h2>
-                            <p>These cities feature our most detailed content, curated photos, and verified local insights.</p>
+                            <p>Explore city pages with local listings, maps, categories, and venue details.</p>
                         </div>
                         <div className="cities-grid">
                             {featuredCities.map((city, index) => (
@@ -117,7 +117,7 @@ export default async function CitiesPage() {
                         <div className="section-heading">
                             <div className="section-eyebrow">Browse by state</div>
                             <h2>City directory by region</h2>
-                            <p>Explore verified dog-friendly locations in {allCities.length} cities across {sortedStateKeys.length} states.</p>
+                            <p>Browse dog parks and pet-service listings in {allCities.length} cities across {sortedStateKeys.length} states.</p>
                         </div>
 
 

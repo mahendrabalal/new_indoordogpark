@@ -39,6 +39,66 @@ export function createSEOTitle(fullTitle: string, maxLength = 60): string {
 }
 
 /**
+ * Keep park page indexability consistent between metadata and XML sitemaps.
+ * Index profiles with editorial content, imagery, or a complete set of useful venue details.
+ */
+export function isParkIndexable(
+  park: Pick<
+    DogPark,
+    | 'description'
+    | 'photos'
+    | 'photo'
+    | 'photo2'
+    | 'photo3'
+    | 'address'
+    | 'full_address'
+    | 'latitude'
+    | 'longitude'
+    | 'phone'
+    | 'website'
+    | 'googlePlaceId'
+    | 'rating'
+    | 'reviewCount'
+    | 'openingHours'
+    | 'amenities'
+    | 'pricing'
+    | 'rules'
+  >,
+): boolean {
+  const hasGoodDescription = Boolean(park.description?.trim() && park.description.trim().length > 200);
+  const hasPhotos = Boolean(
+    park.photos?.some((photo) => typeof photo?.url === 'string' && photo.url.trim()) ||
+      park.photo?.trim() ||
+      park.photo2?.trim() ||
+      park.photo3?.trim(),
+  );
+  const hasCompleteLocation = Boolean(
+    (park.full_address?.trim() || park.address?.trim()) &&
+      typeof park.latitude === 'number' &&
+      typeof park.longitude === 'number',
+  );
+  const hasContactDetails = Boolean(park.phone?.trim() || park.website?.trim());
+  const usefulDetailCount = [
+    Object.values(park.openingHours || {}).some((hours) => typeof hours === 'string' && hours.trim()),
+    Object.values(park.amenities || {}).some((available) => available === true),
+    Boolean(park.googlePlaceId && park.rating > 0 && park.reviewCount > 0),
+    Boolean(
+      park.pricing?.pricingDetails?.trim() ||
+        park.pricing?.isFree ||
+        park.pricing?.hourlyRate ||
+        park.pricing?.dailyRate ||
+        park.pricing?.monthlyRate ||
+        park.pricing?.dropInFee,
+    ),
+    Object.values(park.rules || {}).some((value) => typeof value === 'boolean'),
+  ].filter(Boolean).length;
+
+  const hasUsefulVenueProfile = hasCompleteLocation && hasContactDetails && usefulDetailCount >= 2;
+
+  return hasGoodDescription || hasPhotos || hasUsefulVenueProfile;
+}
+
+/**
  * Generates unique SEO keywords for each park based on its characteristics
  * This creates more specific, searchable titles instead of generic "Complete Visitor Guide"
  * Returns unique features/amenities that differentiate this park from others
@@ -135,13 +195,13 @@ export function generateParkMetadata(park: DogPark): Metadata {
   const stateAbbr = park.state || 'CA';
   const stateName = getStateName(park.state) || park.state || 'California';
 
-  // Create title that matches navigational intent (user knows the park, wants hours/location/pricing)
-  // Format: "Park Name — Hours, Pricing & Reviews | City, ST"
+  // Keep the title focused on the venue and its location without promising
+  // review or pricing details that may not be available for this listing.
   const stateAbbrUpper = stateAbbr.toUpperCase();
-  const fullTitleWithTemplate = `${park.name} — Hours, Pricing & Reviews | ${park.city}, ${stateAbbrUpper}`;
+  const fullTitleWithTemplate = `${park.name} in ${park.city}, ${stateAbbrUpper} | Listing Details`;
   const title = createSEOTitle(fullTitleWithTemplate, 60);
 
-  let fallbackDescription = `${park.name} is a ${park.businessType.toLowerCase()} located in ${park.city}, ${stateName}.`;
+  let fallbackDescription = `${park.name} is listed as a ${park.businessType.toLowerCase()} in ${park.city}, ${stateName}. Check the venue directly for current hours, prices, and entry requirements.`;
   
   const features = [];
   if (park.indoorOutdoor === 'indoor') features.push('indoor play areas');
@@ -159,11 +219,7 @@ export function generateParkMetadata(park: DogPark): Metadata {
   }
 
   if (features.length > 0) {
-    fallbackDescription += ` It features ${features.join(' and ')}.`;
-  }
-
-  if (park.rating && park.rating > 0) {
-    fallbackDescription += ` The facility has a ${park.rating}-star rating from ${park.reviewCount} reviews.`;
+    fallbackDescription += ` The listing reports ${features.join(' and ')}.`;
   }
 
   const description = createMetaDescription(
@@ -174,64 +230,7 @@ export function generateParkMetadata(park: DogPark): Metadata {
     park.photo || park.photos?.[0]?.url || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5'
   );
 
-  // Determine published and modified dates
-  // Use approvedAt or submittedAt for publishedTime, lastUpdated for modifiedTime
-  // Ensure dates are in ISO 8601 format for proper SEO tool detection
-  let publishedTime: string | undefined = undefined;
-  let modifiedTime: string | undefined = undefined;
-
-  if (park.approvedAt || park.submittedAt) {
-    const dateStr = park.approvedAt || park.submittedAt;
-    if (dateStr) {
-      // Ensure it's a valid ISO 8601 date string
-      try {
-        const date = new Date(dateStr);
-        if (!isNaN(date.getTime())) {
-          publishedTime = date.toISOString();
-        }
-      } catch {
-        // If date parsing fails, use the original string if it looks like ISO format
-        if (dateStr.match(/^\d{4}-\d{2}-\d{2}/)) {
-          publishedTime = dateStr;
-        }
-      }
-    }
-  }
-
-  if (park.lastUpdated) {
-    try {
-      const date = new Date(park.lastUpdated);
-      if (!isNaN(date.getTime())) {
-        modifiedTime = date.toISOString();
-      }
-    } catch {
-      if (park.lastUpdated.match(/^\d{4}-\d{2}-\d{2}/)) {
-        modifiedTime = park.lastUpdated;
-      }
-    }
-  } else if (publishedTime) {
-    // Fallback to published time if no modified time
-    modifiedTime = publishedTime;
-  }
-
-  // Fallback for static parks that have no date data (e.g. from JSON files)
-  // This satisfies SEO tools that expect a published date
-  if (!publishedTime) {
-    publishedTime = '2024-01-01T00:00:00.000Z'; // Static content baseline
-    if (!modifiedTime) {
-      modifiedTime = new Date().toISOString(); // Real-time updated date
-    }
-  }
-
-  // ==========================================
-  // THIN CONTENT DETECTION (Auto-Noindex Logic)
-  // ==========================================
-  const hasGoodDescription = park.description && park.description.trim().length > 200;
-  const hasPhotos = park.photos && park.photos.length > 0;
-  
-  // If a page has NO real description AND NO photos, it provides zero unique value
-  // compared to Google Maps, and must be noindexed to prevent Helpful Content penalties.
-  const isThinContent = !hasGoodDescription && !hasPhotos;
+  const isIndexable = isParkIndexable(park);
 
   return {
     title: {
@@ -239,10 +238,10 @@ export function generateParkMetadata(park: DogPark): Metadata {
     },
     description,
     robots: {
-      index: !isThinContent,
+      index: isIndexable,
       follow: true,
       googleBot: {
-        index: !isThinContent,
+        index: isIndexable,
         follow: true,
         'max-video-preview': -1,
         'max-image-preview': 'large',
@@ -265,12 +264,10 @@ export function generateParkMetadata(park: DogPark): Metadata {
     openGraph: {
       title, // Use truncated title for OpenGraph too
       description,
-      type: 'article',
+      type: 'website',
       locale: 'en_US',
       url: canonical,
       siteName: 'Indoor Dog Park',
-      ...(publishedTime && { publishedTime }),
-      ...(modifiedTime && { modifiedTime }),
       images: [
         {
           url: representativeImage,
@@ -306,8 +303,8 @@ function toAbsoluteUrl(path: string): string {
 export function generateParkSchema(park: DogPark) {
   const canonicalPath = getParkUrl(park);
   const canonical = `${SITE_URL}${canonicalPath}`;
-  const rawImageUrl = park.photo || park.photos?.[0]?.url || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5';
-  const imageUrl = toAbsoluteUrl(rawImageUrl);
+  const rawImageUrl = park.photo || park.photos?.[0]?.url;
+  const imageUrl = rawImageUrl ? toAbsoluteUrl(rawImageUrl) : undefined;
   const priceRange = park.pricing?.isFree
     ? 'Free'
     : park.pricing?.priceRange || park.pricing?.pricingType || undefined;
@@ -339,8 +336,8 @@ export function generateParkSchema(park: DogPark) {
     '@type': schemaType,
     additionalType,
     name: park.name,
-    description: park.description,
-    image: imageUrl,
+    ...(park.description ? { description: park.description } : {}),
+    ...(imageUrl ? { image: imageUrl } : {}),
     url: canonical,
     '@id': canonical,
     telephone: park.phone,
@@ -403,19 +400,6 @@ export function generateParkSchema(park: DogPark) {
           closes: hoursStr.split('-')[1]?.trim() || '23:59',
         };
       });
-  }
-
-  // Add rating if available (industry standard for local businesses)
-  if (park.rating && park.reviewCount) {
-    baseSchema.aggregateRating = {
-      '@type': 'AggregateRating',
-      ratingValue: Number(park.rating.toFixed(1)), // Ensure decimal format
-      reviewCount: park.reviewCount,
-      bestRating: '5',
-      worstRating: '1',
-      // Add rating explanation for better SEO
-      ratingExplanation: `Based on ${park.reviewCount} customer reviews`,
-    };
   }
 
   // Add pricing information if available

@@ -123,7 +123,9 @@ export default function CityDirectory({ citiesByState, sortedStateKeys, abbrToNa
                                                     {city.name}
                                                 </Link>
                                                 {city.parkCount > 0 && (
-                                                    <span className="count-pill">{city.parkCount}</span>
+                                                    <span className="count-pill" aria-label={`${city.parkCount} dog-friendly listings`} title={`${city.parkCount} dog-friendly listings`}>
+                                                        {city.parkCount}
+                                                    </span>
                                                 )}
                                             </li>
                                         ))}

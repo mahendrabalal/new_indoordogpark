@@ -1,0 +1,242 @@
+.park-card-premium-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.park-directory-card {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  color: #1e293b;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.park-card-premium-link:hover .park-directory-card {
+  transform: translateY(-4px);
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+}
+
+.park-directory-card.park-card-premium {
+  border-color: rgba(124, 58, 237, 0.35);
+  background: #fcfaff;
+}
+
+.park-card-premium-link:hover .park-directory-card.park-card-premium {
+  border-color: #8b5cf6;
+  box-shadow: 0 14px 30px rgba(124, 58, 237, 0.16);
+}
+
+.park-directory-card.park-card-premium.has-image {
+  padding-top: 0;
+  background: #fff;
+}
+
+.park-directory-card .park-premium-image-wrapper {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(100% + 32px);
+  height: 190px;
+  margin: 0 -16px 8px;
+  overflow: hidden;
+}
+
+.park-directory-card .park-premium-image {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.park-card-premium-link:hover .park-premium-image {
+  transform: scale(1.05);
+}
+
+.park-directory-card .park-premium-image-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.18), transparent 45%);
+  pointer-events: none;
+}
+
+.park-directory-card .park-card-premium-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #9333ea, #2563eb);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 12px rgba(76, 29, 149, 0.25);
+}
+
+.park-directory-card .park-premium-header {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.park-directory-card .park-header-group {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.park-directory-card .status-pill {
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+
+.park-directory-card .status-pill.open {
+  border-color: #bbf7d0;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.park-directory-card .status-pill.closed {
+  border-color: #fecaca;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.park-directory-card .park-premium-title {
+  display: -webkit-box;
+  width: 100%;
+  min-height: 2.6em;
+  margin: 0;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 1.15rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.park-directory-card .park-premium-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.park-directory-card .park-premium-rating i {
+  color: #f59e0b;
+  font-size: 0.8rem;
+}
+
+.park-directory-card .park-status-note {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.park-directory-card .park-premium-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.park-directory-card .park-premium-location i {
+  color: #7c3aed;
+  font-size: 0.9rem;
+}
+
+.park-directory-card .park-premium-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.park-directory-card .premium-badge {
+  padding: 3px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.park-directory-card .premium-badge.type-badge {
+  border-color: #dbeafe;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.park-directory-card .premium-badge.price-badge {
+  border-color: #fce7f3;
+  background: #fdf2f8;
+  color: #9d174d;
+}
+
+.park-directory-card .premium-badge.feature-badge {
+  border-color: #dcfce7;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.park-directory-card .premium-badge.special-badge {
+  border-color: #e9d5ff;
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.park-directory-card .park-premium-description {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.park-directory-card.park-card-premium.has-image .park-premium-description {
+  padding: 8px;
+  border-radius: 8px;
+  background: #f5f3ff;
+}

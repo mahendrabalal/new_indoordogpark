@@ -2,9 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { stripe, verifyWebhookSignature } from '@/lib/stripe';
 import { sanityServerClient } from '@/lib/sanity-server';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import Stripe from 'stripe';
 
 export const dynamic = 'force-dynamic';
+
+function revalidateParkListings() {
+  revalidateTag('park-submissions', { expire: 0 });
+  revalidateTag('parks', { expire: 0 });
+  revalidatePath('/api/parks/featured');
+  revalidatePath('/api/parks/search');
+  revalidatePath('/api/parks');
+}
 
 export async function POST(request: NextRequest) {
   console.log('🔔 Webhook received at /api/stripe/webhook');
@@ -135,15 +144,12 @@ async function handleCheckoutSessionCompleted(
     : new Date().toISOString();
 
   // Update park submission in Sanity with featured listing status
-  try {
-    await sanityServerClient.patch(submissionId).set({
-      listingType: 'featured',
-      stripeSubscriptionId: subscriptionId,
-      stripeCustomerId: session.customer as string,
-    }).commit();
-  } catch (error) {
-    console.error('Failed to update Sanity park submission:', error);
-  }
+  await sanityServerClient.patch(submissionId).set({
+    listingType: 'featured',
+    stripeSubscriptionId: subscriptionId,
+    stripeCustomerId: session.customer as string,
+  }).commit();
+  revalidateParkListings();
 
   console.log(`Featured listing activated for park: ${parkName}`);
 }
@@ -161,18 +167,16 @@ async function handleSubscriptionDeleted(
   const subscriptionId = subscription.id;
 
   // Downgrade park listing from featured to free in Sanity
-  try {
-    const submissions = await sanityServerClient.fetch(
-      `*[_type == "parkSubmission" && stripeSubscriptionId == $stripeSubscriptionId]`,
-      { stripeSubscriptionId: subscriptionId }
-    );
-    if (submissions && submissions.length > 0) {
-      await sanityServerClient.patch(submissions[0]._id).set({
-        listingType: 'free'
-      }).commit();
-    }
-  } catch (error) {
-    console.error('Failed to downgrade Sanity park listing:', error);
+  const submissions = await sanityServerClient.fetch(
+    `*[_type == "parkSubmission" && stripeSubscriptionId == $stripeSubscriptionId]`,
+    { stripeSubscriptionId: subscriptionId }
+  );
+  if (submissions && submissions.length > 0) {
+    await sanityServerClient.patch(submissions[0]._id).set({
+      listingType: 'free',
+      stripeSubscriptionId: null,
+    }).commit();
+    revalidateParkListings();
   }
 
   console.log(`Subscription canceled and listing downgraded: ${subscriptionId}`);
@@ -194,18 +198,15 @@ async function handleInvoicePaymentSucceeded(
   }
 
   // If submission isn't featured yet, upgrade it in Sanity
-  try {
-    const submissions = await sanityServerClient.fetch(
-      `*[_type == "parkSubmission" && stripeSubscriptionId == $stripeSubscriptionId]`,
-      { stripeSubscriptionId: subscriptionId }
-    );
-    if (submissions && submissions.length > 0 && submissions[0].listingType !== 'featured') {
-      await sanityServerClient.patch(submissions[0]._id).set({
-        listingType: 'featured'
-      }).commit();
-    }
-  } catch (error) {
-    console.error('Failed to upgrade Sanity park listing to featured:', error);
+  const submissions = await sanityServerClient.fetch(
+    `*[_type == "parkSubmission" && stripeSubscriptionId == $stripeSubscriptionId]`,
+    { stripeSubscriptionId: subscriptionId }
+  );
+  if (submissions && submissions.length > 0 && submissions[0].listingType !== 'featured') {
+    await sanityServerClient.patch(submissions[0]._id).set({
+      listingType: 'featured'
+    }).commit();
+    revalidateParkListings();
   }
 
   console.log(`Payment succeeded for subscription: ${subscriptionId}, Invoice: ${invoice.id}`);

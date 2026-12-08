@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 import { getAllStaticParks } from '@/lib/parks-data';
 import { SITE_URL } from '@/lib/metadata';
 import { createCanonicalUrl } from '@/lib/seo-utils';
+import { getStateName, normalizeState } from '@/lib/state';
+import type { DogPark } from '@/types/dog-park';
 import ParksDirectoryClient from './ParksDirectoryClient';
 
 export const revalidate = 86400; // 24 hours
@@ -41,10 +43,34 @@ export const metadata: Metadata = {
 
 export default async function ParksPage() {
   const allParks = await getAllStaticParks();
+  const stateCounts = new Map<string, number>();
+  for (const park of allParks) {
+    const state = normalizeState(park.state);
+    if (state) stateCounts.set(state, (stateCounts.get(state) || 0) + 1);
+  }
+
+  const statesWithParks = Array.from(stateCounts.entries())
+    .map(([value, count]) => {
+      const stateName = getStateName(value) || value;
+      const label = stateName
+        .split(' ')
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+      return { value, label, count };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label));
+
+  const initialParks: DogPark[] = [...allParks]
+    .sort((a, b) => {
+      if (a.listingType === 'featured' && b.listingType !== 'featured') return -1;
+      if (a.listingType !== 'featured' && b.listingType === 'featured') return 1;
+      return (b.rating || 0) - (a.rating || 0);
+    })
+    .slice(0, 24);
 
   // Pre-compute aggregate stats for the hero
   const totalParks = allParks.length;
-  const uniqueStates = new Set(allParks.map((p) => p.state)).size;
+  const uniqueStates = stateCounts.size;
   const uniqueCities = new Set(allParks.map((p) => p.city)).size;
   const avgRating =
     allParks.length > 0
@@ -64,7 +90,7 @@ export default async function ParksPage() {
         </div>
       }
     >
-      <ParksDirectoryClient initialParks={allParks} stats={stats} />
+      <ParksDirectoryClient initialParks={initialParks} statesWithParks={statesWithParks} stats={stats} />
     </Suspense>
   );
 }

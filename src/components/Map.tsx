@@ -82,6 +82,7 @@ export default function Map({ parks, onParkClick }: MapProps) {
       // Add markers for parks with custom dog park icons
       parks.forEach(park => {
         if (park.latitude && park.longitude && mapInstanceRef.current) {
+          const isFeatured = park.listingType === 'featured';
           // Determine icon and label based on park type
           let iconSymbol = '🐕';
           let labelText = 'Dog Park';
@@ -101,15 +102,19 @@ export default function Map({ parks, onParkClick }: MapProps) {
             bgColor = '#10b981';
           }
 
+          const markerColor = isFeatured ? '#7c3aed' : bgColor;
+          const markerLabel = isFeatured ? `Featured · ${labelText}` : labelText;
+
           // Create custom dog park icon
           const parkIcon = L.divIcon({
             className: 'custom-park-marker',
             html: `
-              <div class="park-marker" data-type="${park.businessType}">
-                <div class="park-marker-icon" style="background: ${bgColor};">
+              <div class="park-marker${isFeatured ? ' park-marker-featured' : ''}" data-type="${park.businessType}" data-featured="${isFeatured}">
+                <div class="park-marker-icon" style="background: ${markerColor};">
                   <span class="park-icon-symbol">${iconSymbol}</span>
+                  ${isFeatured ? '<span class="park-marker-featured-star" aria-label="Featured listing">★</span>' : ''}
                 </div>
-                <div class="park-marker-label">${labelText}</div>
+                <div class="park-marker-label">${markerLabel}</div>
               </div>
             `,
             iconSize: [48, 60],
@@ -123,6 +128,7 @@ export default function Map({ parks, onParkClick }: MapProps) {
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
                   <span style="font-size: 1.5rem;">${iconSymbol}</span>
                   <h5 style="margin: 0; font-size: 1.1rem; font-weight: 600; color: #1f2937; flex: 1;">${park.name}</h5>
+                  ${isFeatured ? '<span style="padding: 4px 8px; background: linear-gradient(135deg, #9333ea, #2563eb); color: white; border-radius: 999px; font-size: 0.65rem; font-weight: 700;">FEATURED</span>' : ''}
                 </div>
                 
                 <div style="background: #f3f4f6; padding: 10px; border-radius: 8px; margin-bottom: 12px;">

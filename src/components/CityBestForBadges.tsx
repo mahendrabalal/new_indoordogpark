@@ -1,6 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
-
 interface Amenity {
   label: string;
   share: number;
@@ -34,7 +32,7 @@ export default function CityBestForBadges({ cityName, topAmenities }: CityBestFo
   return (
     <div className="city-best-for-badges" style={{ marginBottom: '2rem' }}>
       <h3 style={{ fontSize: '1.25rem', marginBottom: '1rem', color: '#1e293b' }}>
-        What {cityName} is known for:
+        Most commonly reported amenities in {cityName}:
       </h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
         {displayAmenities.map((amenity, index) => {
@@ -57,7 +55,7 @@ export default function CityBestForBadges({ cityName, topAmenities }: CityBestFo
               }}
             >
               <i className={`bi ${icon}`} style={{ color: '#6366f1' }} />
-              Best for {amenity.label.toLowerCase()}
+              {amenity.share}% of listings report {amenity.label.toLowerCase()}
             </div>
           );
         })}

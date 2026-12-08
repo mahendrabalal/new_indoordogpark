@@ -79,7 +79,7 @@ export default function PlanSelectionStep({ onSelectPlan, isLoggedIn = false }: 
               <svg className="w-5 h-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              <span className="text-sm text-gray-700">Pending admin approval</span>
+              <span className="text-sm text-gray-700">Published after submission</span>
             </li>
           </ul>
 

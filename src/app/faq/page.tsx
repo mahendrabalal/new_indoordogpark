@@ -3,17 +3,15 @@ import PageLayout from '@/components/PageLayout';
 import FAQSection from '@/components/FAQSection';
 import { createCanonicalUrl } from '@/lib/seo-utils';
 
-const parkCount = 500;
-
 export const metadata: Metadata = {
-  title: { absolute: 'IndoorDogPark FAQs' },
-  description: 'Answers to common questions about IndoorDogPark, listings, safety standards, and community guidelines.',
+  title: { absolute: 'IndoorDogPark Directory FAQs' },
+  description: 'Find dog park listings, check current venue details, and learn how to submit or update a listing.',
   alternates: {
     canonical: createCanonicalUrl('/faq'),
   },
   openGraph: {
-    title: 'IndoorDogPark FAQs',
-    description: 'Get answers about listing requirements, safety standards, and how our directory works.',
+    title: 'IndoorDogPark Directory FAQs',
+    description: 'Find dog park listings, check current venue details, and learn how to submit or update a listing.',
     url: 'https://www.indoordogpark.org/faq',
     type: 'website',
     images: ['/images/hero/hero.webp'],
@@ -51,7 +49,7 @@ export default function FAQPage() {
             </p>
           </div>
 
-          <FAQSection cityName="the United States" parkCount={parkCount} />
+          <FAQSection cityName="the United States" parkCount={0} />
         </div>
       </div>
     </PageLayout>

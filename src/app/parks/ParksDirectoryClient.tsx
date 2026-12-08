@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
@@ -8,7 +8,6 @@ import Footer from '@/components/Footer';
 import { DogPark } from '@/types/dog-park';
 import { getParkUrl } from '@/lib/routing';
 import OptimizedImage from '@/components/OptimizedImage';
-import { normalizeState, getStateName } from '@/lib/state';
 
 /* ─────────────────── Constants ─────────────────── */
 
@@ -37,6 +36,7 @@ const PARKS_PER_PAGE = 24;
 
 interface ParksDirectoryClientProps {
   initialParks: DogPark[];
+  statesWithParks: Array<{ value: string; label: string; count: number }>;
   stats: {
     totalParks: number;
     uniqueStates: number;
@@ -47,7 +47,7 @@ interface ParksDirectoryClientProps {
 
 /* ─────────────────── Component ─────────────────── */
 
-export default function ParksDirectoryClient({ initialParks, stats }: ParksDirectoryClientProps) {
+export default function ParksDirectoryClient({ initialParks, statesWithParks, stats }: ParksDirectoryClientProps) {
   /* ── State ── */
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState('all');
@@ -55,76 +55,58 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
   const [sortBy, setSortBy] = useState('rating');
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
+  const [pageParks, setPageParks] = useState(initialParks);
+  const [totalResults, setTotalResults] = useState(stats.totalParks);
+  const [isLoading, setIsLoading] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const userChangedDirectory = useRef(false);
 
-  /* ── Derive unique states that have parks ── */
-  const statesWithParks = useMemo(() => {
-    const stateSet = new Set(initialParks.map((p) => p.state).filter(Boolean));
-    const uniqueAbbrs = Array.from(stateSet).map(s => normalizeState(s)).filter(Boolean);
-    const abbrSet = new Set(uniqueAbbrs);
-    
-    return Array.from(abbrSet).map(abbr => {
-      const rawName = getStateName(abbr) || abbr;
-      const label = rawName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-      return { value: abbr, label };
-    }).sort((a, b) => a.label.localeCompare(b.label));
-  }, [initialParks]);
+  useEffect(() => {
+    if (!userChangedDirectory.current) return;
 
-  /* ── Filter + Sort ── */
-  const filteredParks = useMemo(() => {
-    let parks = [...initialParks];
+    const controller = new AbortController();
+    const timeout = setTimeout(async () => {
+      const params = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(PARKS_PER_PAGE),
+        sortBy,
+      });
+      if (searchTerm.trim()) params.set('q', searchTerm.trim());
+      if (selectedType !== 'all') params.set('type', selectedType);
+      if (selectedState !== 'all') params.set('state', selectedState);
 
-    // Search
-    if (searchTerm.trim()) {
-      const q = searchTerm.toLowerCase();
-      parks = parks.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.city.toLowerCase().includes(q) ||
-          p.state.toLowerCase().includes(q) ||
-          (getStateName(p.state) || '').toLowerCase().includes(q) ||
-          (p.description && p.description.toLowerCase().includes(q))
-      );
-    }
+      setIsLoading(true);
+      try {
+        const response = await fetch(`/api/parks/search?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Park search failed with status ${response.status}`);
 
-    // Type filter
-    if (selectedType !== 'all') {
-      parks = parks.filter((p) => p.businessType === selectedType);
-    }
+        const result = await response.json();
+        if (!result.success) throw new Error(result.error || 'Park search failed');
 
-    // State filter
-    if (selectedState !== 'all') {
-      parks = parks.filter((p) => normalizeState(p.state) === selectedState);
-    }
+        setPageParks(result.data || []);
+        setTotalResults(result.pagination?.totalResults ?? 0);
+      } catch (error) {
+        if (!(error instanceof Error && error.name === 'AbortError')) {
+          console.error('Unable to update park directory results:', error);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    }, 250);
 
-    // Sort
-    switch (sortBy) {
-      case 'rating':
-        parks.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        break;
-      case 'name':
-        parks.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      case 'name-desc':
-        parks.sort((a, b) => b.name.localeCompare(a.name));
-        break;
-      case 'reviews':
-        parks.sort((a, b) => (b.reviewCount || 0) - (a.reviewCount || 0));
-        break;
-    }
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [currentPage, searchTerm, selectedType, selectedState, sortBy]);
 
-    return parks;
-  }, [initialParks, searchTerm, selectedType, selectedState, sortBy]);
-
-  /* ── Pagination ── */
-  const totalPages = Math.ceil(filteredParks.length / PARKS_PER_PAGE);
-  const paginatedParks = filteredParks.slice(
-    (currentPage - 1) * PARKS_PER_PAGE,
-    currentPage * PARKS_PER_PAGE
-  );
+  const totalPages = Math.ceil(totalResults / PARKS_PER_PAGE);
 
   /* ── Handlers ── */
   const handleFilterChange = useCallback(() => {
+    userChangedDirectory.current = true;
     setCurrentPage(1);
   }, []);
 
@@ -161,6 +143,7 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
   );
 
   const clearAllFilters = useCallback(() => {
+    userChangedDirectory.current = true;
     setSearchTerm('');
     setSelectedType('all');
     setSelectedState('all');
@@ -170,6 +153,7 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
 
   const goToPage = useCallback(
     (page: number) => {
+      userChangedDirectory.current = true;
       setCurrentPage(page);
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
@@ -326,14 +310,14 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
               )}
 
               <span className="text-sm text-slate-500 font-medium">
-                {filteredParks.length.toLocaleString()} {filteredParks.length === 1 ? 'park' : 'parks'}
+                {totalResults.toLocaleString()} {totalResults === 1 ? 'park' : 'parks'}
               </span>
             </div>
 
             {/* Mobile Filters Toggle */}
             <div className="md:hidden flex items-center justify-between py-3">
               <span className="text-sm text-slate-600 font-medium">
-                {filteredParks.length.toLocaleString()} {filteredParks.length === 1 ? 'park' : 'parks'}
+                {totalResults.toLocaleString()} {totalResults === 1 ? 'park' : 'parks'}
               </span>
               <button
                 onClick={() => setShowFilters(!showFilters)}
@@ -398,11 +382,11 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
         </section>
 
         {/* ━━━ Results Grid ━━━ */}
-        <section ref={resultsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" style={{ scrollMarginTop: '140px' }}>
-          {paginatedParks.length > 0 ? (
+        <section ref={resultsRef} aria-busy={isLoading} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10" style={{ scrollMarginTop: '140px' }}>
+          {pageParks.length > 0 ? (
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {paginatedParks.map((park) => (
+                {pageParks.map((park) => (
                   <ParkDirectoryCard key={park.id} park={park} />
                 ))}
               </div>
@@ -492,7 +476,6 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
               {statesWithParks.map((s) => {
-                const count = initialParks.filter((p) => normalizeState(p.state) === s.value).length;
                 const slug = s.label.toLowerCase().replace(/\s+/g, '-');
                 return (
                   <Link
@@ -504,7 +487,7 @@ export default function ParksDirectoryClient({ initialParks, stats }: ParksDirec
                       {s.label}
                     </span>
                     <span className="text-xs font-bold text-slate-400 group-hover:text-indigo-500 ml-2 shrink-0">
-                      {count}
+                      {s.count}
                     </span>
                   </Link>
                 );

@@ -73,13 +73,6 @@ export function generateCitySchema(city: CityData, parkCount: number) {
         longitude: city.longitude,
       } : undefined,
     },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: city.avgRating,
-      reviewCount: city.totalReviews,
-      bestRating: 5,
-      worstRating: 1,
-    },
   };
 }
 

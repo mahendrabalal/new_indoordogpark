@@ -14,7 +14,7 @@ import ParkQuickHighlights from '@/components/ParkQuickHighlights';
 import ParkLocationCard from '@/components/ParkLocationCard';
 import { extractLocationFromSlug, getAllStaticParks, getCitySlugByName, getParkBySlug } from '@/lib/parks-data';
 import { generateBreadcrumbSchema, generateParkMetadata, generateParkSchema, generateReviewSchemas, generateWebPageSchema } from '@/lib/metadata';
-import { buildParkFAQs } from '@/lib/park-faq-data';
+import { getParkFAQs } from '@/lib/park-faq-data';
 import { getParkReviews } from '@/lib/reviews-data';
 import { getRelatedBlogPosts } from '@/lib/related-content';
 import { isDogTrainingFacility, isDogFriendlyEstablishment, getParkUrl } from '@/lib/routing';
@@ -126,7 +126,7 @@ export default async function ParkDetailPage({ params }: ParkPageProps) {
     ([, hours]) => typeof hours === 'string' && hours.trim().length > 0,
   );
   
-  const faqItems = park.faqs && park.faqs.length > 0 ? park.faqs : buildParkFAQs(park);
+  const faqItems = getParkFAQs(park);
 
   const cleanFAQAnswer = (answer: string): string => {
     let cleaned = answer.replace(/<[^>]*>/g, '');
@@ -410,7 +410,8 @@ export default async function ParkDetailPage({ params }: ParkPageProps) {
 
               <ParkLocationCard park={park} />
 
-              <section className="premium-content-section faq-section">
+              {faqItems.length > 0 && (
+                <section className="premium-content-section faq-section">
                 <h2 className="premium-section-title">Frequently Asked Questions</h2>
                 <div className="faq-list divide-y divide-gray-100">
                   {faqItems.map((faq) => (
@@ -429,7 +430,8 @@ export default async function ParkDetailPage({ params }: ParkPageProps) {
                     </details>
                   ))}
                 </div>
-              </section>
+                </section>
+              )}
 
               <ReviewSection parkId={park.id} />
 

@@ -108,60 +108,26 @@ export function generateParkDescriptionParagraphs(park: DogPark): string[] {
     return existingDesc.split(/\n\s*\n/).filter(Boolean);
   }
 
-  const paragraphs: string[] = [];
   const stateName = getStateName(park.state) || park.state || 'California';
   const typeName = formatBusinessTypeName(park.businessType).toLowerCase();
+  const location = park.full_address || `${park.city}, ${stateName}`;
+  const paragraphs = [
+    `${park.name} is listed in the IndoorDogPark.org directory as a ${typeName} in ${location}. Check the venue’s website or call ahead to confirm current hours, prices, and entry requirements.`,
+  ];
 
-  // Paragraph 1: Rich Introduction
-  let p1 = `**${park.name}** is a dedicated ${typeName} serving pet parents in ${park.city} and the surrounding ${stateName} communities.`;
-  
-  if (park.rating && park.rating >= 4.0) {
-    p1 += ` Holding an impressive **${park.rating.toFixed(1)}-star customer rating** across **${park.reviewCount || 'multiple'} verified reviews**, this facility is recognized locally for quality care, attentive service, and a welcoming environment for dogs of various breeds and temperaments.`;
-  } else if (park.full_address) {
-    p1 += ` Conveniently situated at ${park.full_address}, it provides a secure, well-maintained space designed specifically for canine wellness, activity, and socialization.`;
-  }
-  paragraphs.push(p1);
-
-  // Paragraph 2: Amenities and Environment
-  const features: string[] = [];
-  if (park.indoorOutdoor === 'indoor') {
-    features.push('fully climate-controlled indoor play areas that keep pups comfortable regardless of the weather');
-  } else if (park.indoorOutdoor === 'both') {
-    features.push('both indoor climate-controlled spaces and secure outdoor play yards');
-  } else if (park.indoorOutdoor === 'outdoor') {
-    features.push('spacious outdoor yards with ample room for exercise and off-leash exploration');
-  }
-
-  if (park.amenities) {
-    const amenityKeys = Object.entries(park.amenities)
-      .filter(([, v]) => v === true)
-      .map(([k]) => k.replace(/([A-Z])/g, ' $1').toLowerCase().trim());
-    if (amenityKeys.length > 0) {
-      features.push(`amenities including ${amenityKeys.slice(0, 4).join(', ')}`);
+  const reportedAmenities = Object.entries(park.amenities || {})
+    .filter(([, value]) => value === true)
+    .map(([key]) => key.replace(/([A-Z])/g, ' $1').toLowerCase().trim());
+  if (park.indoorOutdoor || reportedAmenities.length > 0) {
+    const details: string[] = [];
+    if (park.indoorOutdoor) {
+      details.push(`the listing classifies the environment as ${park.indoorOutdoor}`);
     }
+    if (reportedAmenities.length > 0) {
+      details.push(`reported amenities include ${reportedAmenities.slice(0, 5).join(', ')}`);
+    }
+    paragraphs.push(`Listing details: ${details.join('; ')}.`);
   }
-
-  if (features.length > 0) {
-    paragraphs.push(
-      `Visitors can enjoy ${features.join(', along with ')}. Whether you are seeking structured behavioral coaching, energetic playgroups, or safe off-leash socialization, the facility offers a thoughtfully curated space to support your dog's physical and mental enrichment.`
-    );
-  } else {
-    paragraphs.push(
-      `Whether you are looking to brush up on obedience commands, introduce your pup to new playmates, or establish good behavioral foundations, **${park.name}** offers the setting and support necessary for pet owners in ${park.city}.`
-    );
-  }
-
-  // Paragraph 3: Health, Safety & Visiting Tips
-  const safetyPoints: string[] = [];
-  if (park.rules?.vaccinationsRequired !== false) {
-    safetyPoints.push('up-to-date core vaccination records (such as Rabies, DHPP, and Bordetella)');
-  }
-  safetyPoints.push('a standard non-retractable leash for entry and exit');
-  safetyPoints.push('an ID tag with current contact details');
-
-  paragraphs.push(
-    `**Visiting Tips & Requirements:** To ensure a safe and harmonious atmosphere for all dogs and staff, pet parents should prepare ${safetyPoints.join(', ')}. First-time visitors are encouraged to contact the team ahead of time to confirm registration prerequisites or schedule an initial temperament assessment.`
-  );
 
   return paragraphs;
 }

@@ -60,7 +60,7 @@ export default function DogSocializationCostCalculator() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Average Doggy Daycare Cost (Per Day)
+              Example daycare price (per day)
             </label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">$</span>
@@ -76,7 +76,7 @@ export default function DogSocializationCostCalculator() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Average Dog Walker Cost (Per Walk)
+              Example dog walker price (per walk)
             </label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">$</span>
@@ -92,7 +92,7 @@ export default function DogSocializationCostCalculator() {
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Indoor Dog Park Membership (Per Month)
+              Example indoor dog park membership (per month)
             </label>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">$</span>
@@ -104,7 +104,7 @@ export default function DogSocializationCostCalculator() {
                 className="w-full pl-8 p-3 border border-gray-300 rounded-xl bg-emerald-50 text-emerald-900 border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent font-bold text-lg"
               />
             </div>
-            <p className="text-xs text-gray-500 mt-2">Most parks range from $30 - $60 per month for unlimited access.</p>
+            <p className="text-xs text-gray-500 mt-2">Starting values are examples, not local price averages. Replace them with current quotes; membership limits and extra fees can vary.</p>
           </div>
         </div>
 
@@ -146,11 +146,11 @@ export default function DogSocializationCostCalculator() {
           </div>
 
           <div className="bg-emerald-500 text-white p-6 rounded-xl shadow-md text-center">
-            <p className="text-emerald-100 font-medium mb-1">Potential Annual Savings</p>
+            <p className="text-emerald-100 font-medium mb-1">Estimated cost difference vs. daycare</p>
             <div className="text-3xl md:text-4xl font-black mb-2">
-              {formatCurrency(savingsDaycare > 0 ? savingsDaycare : 0)}
+              {formatCurrency(savingsDaycare)}
             </div>
-            <p className="text-sm text-emerald-100">Compared to traditional doggy daycare</p>
+            <p className="text-sm text-emerald-100">Positive means the entered membership estimate is lower; negative means it is higher. These services provide different types of supervision.</p>
             
             <div className="mt-6 pt-5 border-t border-emerald-400/50">
               <Link href="/" className="inline-block bg-white text-emerald-700 font-bold py-3 px-6 rounded-xl hover:bg-emerald-50 transition-colors shadow-sm w-full">

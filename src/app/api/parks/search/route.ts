@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { DogPark, MediaAsset } from '@/types/dog-park';
 import { normalizeTypeParameter } from '@/lib/type-normalizer';
 import { getAllStaticParks, loadUserSubmissions } from '@/lib/parks-data';
+import { normalizeState } from '@/lib/state';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,8 +12,9 @@ interface SearchParams {
   minRating?: number;
   priceRange?: string;
   city?: string;
+  state?: string;
   amenities?: string[];
-  sortBy?: 'relevance' | 'rating' | 'reviews' | 'name' | 'distance';
+  sortBy?: 'relevance' | 'rating' | 'reviews' | 'name' | 'name-desc' | 'distance';
   page?: number;
   limit?: number;
   listingType?: 'featured' | 'free';
@@ -126,6 +128,7 @@ export async function GET(request: Request) {
       minRating: searchParams.get('minRating') ? parseFloat(searchParams.get('minRating')!) : undefined,
       priceRange: searchParams.get('priceRange') || undefined,
       city: searchParams.get('city') || undefined,
+      state: searchParams.get('state') || undefined,
       amenities: searchParams.get('amenities')?.split(',').filter(Boolean) || [],
       sortBy: (searchParams.get('sortBy') as SearchParams['sortBy']) || 'relevance',
       page: Math.max(1, parseInt(searchParams.get('page') || '1', 10)),
@@ -213,6 +216,11 @@ export async function GET(request: Request) {
       );
     }
 
+    if (params.state) {
+      const stateTerm = normalizeState(params.state);
+      filteredParks = filteredParks.filter(park => normalizeState(park.state) === stateTerm);
+    }
+
     // 4. Minimum rating filter
     if (params.minRating !== undefined) {
       filteredParks = filteredParks.filter(park => park.rating >= params.minRating!);
@@ -281,6 +289,9 @@ export async function GET(request: Request) {
         case 'name':
           return a.park.name.localeCompare(b.park.name);
 
+        case 'name-desc':
+          return b.park.name.localeCompare(a.park.name);
+
         case 'distance':
           // TODO: Implement distance calculation when user location is available
           return 0;
@@ -327,6 +338,7 @@ export async function GET(request: Request) {
           minRating: params.minRating,
           priceRange: params.priceRange,
           city: params.city,
+          state: params.state,
           amenities: params.amenities,
           sortBy: params.sortBy,
           listingType: params.listingType,
@@ -341,6 +353,7 @@ export async function GET(request: Request) {
             params.minRating ||
             params.priceRange ||
             params.city ||
+            params.state ||
             params.amenities?.length ||
             params.listingType
           ),
@@ -352,7 +365,7 @@ export async function GET(request: Request) {
       },
       {
         headers: {
-          'Cache-Control': 'public, max-age=300, stale-while-revalidate=600'
+          'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300'
         }
       }
     );

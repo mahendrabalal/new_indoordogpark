@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { getCityContentBySlug } from '@/lib/parks-data'
 import { getStateName } from '@/lib/state'
 
-export const alt = 'Indoor Dog Parks'
+export const alt = 'Dog Parks and Pet Services'
 export const size = {
   width: 1200,
   height: 630,
@@ -28,7 +28,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             justifyContent: 'center',
           }}
         >
-          Indoor Dog Parks
+          Dog Parks and Pet Services
         </div>
       ),
       { ...size }
@@ -83,7 +83,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             textShadow: '0 4px 12px rgba(0,0,0,0.1)',
           }}
         >
-          Top {stats.totalParks > 0 ? stats.totalParks : ''} Indoor Dog Parks in {city.name}, {getStateName(city.state)}
+          Dog Parks and Pet Services in {city.name}, {getStateName(city.state)}
         </h1>
         
         <div
@@ -95,7 +95,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             opacity: 0.9,
           }}
         >
-          <span>Find the best climate-controlled play areas for your dog.</span>
+          <span>Browse local parks, services, and venue details for your dog.</span>
         </div>
       </div>
     ),
